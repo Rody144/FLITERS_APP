@@ -25,6 +25,7 @@ def style_image(img,sigma_s= 10 ,sigma_r= 0.1): # sigma_s --> colors | sigma_r -
 def HDR(img,level,sigma_s= 10 ,sigma_r= 0.1):
     bright = cv2.convertScaleAbs(img, beta = level)
     hd_image = cv2.detailEnhance(bright,sigma_s =sigma_s , sigma_r=sigma_r)
+    return hd_image
 
 
 def vintage(img,level = 2):
@@ -43,38 +44,32 @@ upload = st.file_uploader('Choose an Image', type = ['png','jpg','jpeg'])
 
 if upload is not None:
     #setup my img
-    img= Image.open(upload)
+    img= Image.open(upload).convert('RGB') # also handles PNGs with transparency
     img = np.array(img)
-    img= cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
     original_img , output_img = st.columns(2)
 
 
     with original_img:
         st.header('Original Image')
-        st.image(img, channels = 'BGR')
+        st.image(img)
     
     st.header('Filters List')
     options = st.selectbox('Select Filter: ',('None','black_white','brightness','style_image','HDR','vintage'))
     
-    output_flag = 1
-    color = 'BGR'
-
     if options == 'None':
-        output_flag = 0
         output = img
 
     elif options =='black_white':
         output = black_white(img)
-        color = 'GRAY'
         
     elif options == 'brightness':
         level = st.slider('brightness', -50,50,10,step =5)
         output = brightness(img,level)
 
     elif options == 'style_image':
-        sigma_s = st.slider('sigma_s', 0,200,100,step =10)
-        sigma_r = st.slider('sigma_r', 0,1,2)
+        sigma_s = st.slider('sigma_s', 10,200,100,step =10)
+        sigma_r = st.slider('sigma_r', 0.05,1.0,0.45,step =0.05)
         output= style_image(img,sigma_s,sigma_r)
 
     elif options == 'HDR':
@@ -82,11 +77,9 @@ if upload is not None:
         output=  HDR(img,level)
 
     elif options == 'vintage':
-        level = st.slider('level', 0,5,1,step =1)
+        level = st.slider('level', 1,5,2,step =1)
         output = vintage(img,level)
 
     with output_img:
         st.header('output Image')
-        if color == "BGR":
-            output = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         st.image(output)
